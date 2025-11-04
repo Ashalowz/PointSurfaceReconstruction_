@@ -12,7 +12,6 @@ tf.disable_v2_behavior()
 tf.compat.v1.enable_resource_variables()  # Включение resource variables
 tf.compat.v1.disable_control_flow_v2()    # Отключение нового control flow для совместимост
 
-
 import os 
 import shutil
 import random
@@ -28,15 +27,7 @@ from plyfile import PlyElement
 # from skimage.measure import marching_cubes_lewiner
 from skimage.measure import marching_cubes
 
-# Автоматическое использование доступных ускорителей
-physical_devices = tf.config.list_physical_devices()
-print("Available devices:", physical_devices)
 
-# Оптимизация для Apple Silicon
-tf.config.optimizer.set_jit(True)  # XLA компиляция
-tf.config.optimizer.set_jit(True)  # Включить XLA компиляцию
-tf.config.threading.set_intra_op_parallelism_threads(8)  # Использовать больше ядер
-tf.config.threading.set_inter_op_parallelism_threads(8)
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--train',action='store_true', default=False)
@@ -61,7 +52,7 @@ primitives = 1
 POINT_NUM = 400
 POINT_NUM_GT = 10000
 
-part_vox_size = 10
+part_vox_size = 16
 OUTPUT_DIR = a.OUTPUT_DIR_LOCAL
 OUTPUT_DIR_FINETUNE = a.OUTPUT_DIR_GLOBAL
 LR = 0.0001
@@ -791,7 +782,7 @@ with tf.Session(config=config) as sess:
                 _, loss_c,g_points_g_c = sess.run([loss_optim,loss,g_points],feed_dict={points_target_num:POINT_NUM_GT_bs,points_input_num:points_input_num_bs,
                                      points_target:point,input_points_3d:sample})
                 
-            if(bi%100 == 0):
+            if(bi%10 == 0):
                 print('model:',bi,'epoch:',epoch,'loss:',loss_c)
                 saver.save(sess, os.path.join(OUTPUT_DIR, "model"), global_step=bi)
     
@@ -839,7 +830,7 @@ with tf.Session(config=config) as sess:
             points = load_data['sample_near'].reshape(-1,3)
             samples = load_data['sample'].reshape(-1,3)
             SP_NUM = points.shape[0]
-            for bi in range(300010):
+            for bi in range(200010):
                 feature_bs = feature_bs_all[0]
                 rt = np.random.choice(SP_NUM, POINT_NUM, replace = False)  
                 #rt = random.randint(0,samples.shape[0]-1)
